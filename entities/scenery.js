@@ -127,10 +127,21 @@ export function createScenery() {
     // rotate UVs so the texture runs along the cylinder correctly
     logGeo.rotateZ(Math.PI / 2);
     // slightly adjust UVs to prevent seam stretching on low-poly cylinder
-    logGeo.faceVertexUvs[0].forEach(uvs => {
-        uvs.forEach(uv => { uv.x *= 2; uv.y *= 1; });
-    });
-    logGeo.uvsNeedUpdate = true;
+    // Older examples used faceVertexUvs; newer Three builds use attributes.
+    if (logGeo.faceVertexUvs && logGeo.faceVertexUvs[0]) {
+        logGeo.faceVertexUvs[0].forEach(uvs => {
+            uvs.forEach(uv => { uv.x *= 2; uv.y *= 1; });
+        });
+        logGeo.uvsNeedUpdate = true;
+    } else if (logGeo.attributes && logGeo.attributes.uv) {
+        const uvAttr = logGeo.attributes.uv;
+        for (let i = 0; i < uvAttr.count; i++) {
+            uvAttr.setX(i, uvAttr.getX(i) * 2);
+            // Y scaling kept 1 for clarity, but left here if needed in future:
+            // uvAttr.setY(i, uvAttr.getY(i) * 1);
+        }
+        uvAttr.needsUpdate = true;
+    }
     const log = new THREE.Mesh(logGeo, darkBrownMat);
     log.name = "log";
     log.rotation.z = Math.PI / 2;
